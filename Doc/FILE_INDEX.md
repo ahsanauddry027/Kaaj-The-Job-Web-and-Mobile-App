@@ -141,7 +141,7 @@ tools make and Git ignores: `target\` (Maven), `android\.gradle\` (Gradle) and, 
 ## `Doc`
 
 **`Doc/`** — Course documents: project context, AI declaration and prompts, submission checklist, team update, this index  
-`AI_Declaration.md`, `AI_Prompts.md`, `FILE_INDEX.md`, `Kaaj_Web_App_Member3_Update.md`, `PROJECT_CONTEXT.md`, `README.md`, `Submission_Checklist.md`
+`AI_Declaration.md`, `AI_Declaration.txt` (the course template), `AI_Prompts.md`, `FILE_INDEX.md`, `Kaaj_Web_App_Member3_Update.md`, `PROJECT_CONTEXT.md`, `README.md`, `Submission_Checklist.md`
 
 **`Doc/assets/`** — Images for the README (banner)  
 `kaaj-banner.svg`
@@ -170,8 +170,8 @@ tools make and Git ignores: `target\` (Maven), `android\.gradle\` (Gradle) and, 
 **`Doc/generator-scripts/web-screenshots/`**  
 `mock-api-server.mjs`, `sample-licence.png`, `shoot.py`, `shoot_member3_modules.py`
 
-**`Doc/Guides/`** — Guides 01–07 (Markdown + PDF)  
-`01_One_Backend_Two_Apps.md`, `01_One_Backend_Two_Apps.pdf`, `02_GitHub_Milestone_Pushes.md`, `02_GitHub_Milestone_Pushes.pdf`, `03_Business_Model.md`, `03_Business_Model.pdf`, `04_Run_Backend_Web_Android.md`, `04_Run_Backend_Web_Android.pdf`, `05_GitHub_Files_Per_Module.md`, `05_GitHub_Files_Per_Module.pdf`, `06_MVC_Architecture.md`, `06_MVC_Architecture.pdf`, `07_Push_Both_Apps_Separately.md`, `07_Push_Both_Apps_Separately.pdf`
+**`Doc/Guides/`** — Guides 01–07 (Markdown + PDF) and 08 (Markdown: Milestone 2 step by step)  
+`01_One_Backend_Two_Apps.md`, `01_One_Backend_Two_Apps.pdf`, `02_GitHub_Milestone_Pushes.md`, `02_GitHub_Milestone_Pushes.pdf`, `03_Business_Model.md`, `03_Business_Model.pdf`, `04_Run_Backend_Web_Android.md`, `04_Run_Backend_Web_Android.pdf`, `05_GitHub_Files_Per_Module.md`, `05_GitHub_Files_Per_Module.pdf`, `06_MVC_Architecture.md`, `06_MVC_Architecture.pdf`, `07_Push_Both_Apps_Separately.md`, `07_Push_Both_Apps_Separately.pdf`, `08_Milestone_2_Step_by_Step.md`
 
 **`Doc/Guides/github-files/android/`** — Android commit lists (one per feature) and the README for the Android repository  
 `1-app-shell-and-sign-in.txt`, `2-employer-profile-and-verification.txt`, `3-post-and-manage-jobs.txt`, `4-admin-verification-queue.txt`, `5-job-seeker-and-applicants.txt`, `README_for_the_Android_repository.md`

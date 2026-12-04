@@ -141,7 +141,7 @@ class SearchViewModel(private val seeker: SeekerRepository, taxonomy: TaxonomyRe
         run(delayMillis = 400)
     }
 
-    fun setCategory(term: Term?) {
+    fun chooseCategory(term: Term?) {
         category = term
         query = query.copy(occupationId = term?.id)
         run(0)
@@ -316,7 +316,7 @@ private fun Filters(vm: SearchViewModel) {
             selected = vm.category,
             label = stringResource(R.string.job_category),
             placeholder = stringResource(R.string.job_category_placeholder),
-            onSelect = vm::setCategory,
+            onSelect = vm::chooseCategory,
         )
         if (vm.nearMe) {
             Text(stringResource(R.string.search_radius, Format.localDigits((vm.query.radiusKm ?: 10.0).toInt(), bangla)), style = MaterialTheme.typography.labelLarge)

@@ -1,8 +1,14 @@
 # Optional: run PostgreSQL in Docker instead of a local install.
 #   docker compose up -d        (reads DB_PASSWORD from .env)
 # Then set DB_USER=kaaj in .env, because this container's user is "kaaj", not "postgres".
+# If PostgreSQL is also installed on this PC it already uses port 5432: set DB_PORT=5434 in .env and
+# Docker publishes the database there instead (the backend reads the same DB_PORT).
 # Member-3's features need only plain PostgreSQL. When teammates add PostGIS (distance search) and
 # pgvector (AI matching), switch the image to one that has both, as in the context file §17.
+# A fixed project name, so this database (container kaaj-android-db-1, volume kaaj-android_dbdata) stays apart
+# from the CSE471 group repository's own "kaaj" database, whatever folder this file is in.
+name: kaaj-android
+
 services:
   db:
     image: postgres:18
@@ -10,7 +16,7 @@ services:
       POSTGRES_DB: kaaj
       POSTGRES_USER: kaaj
       POSTGRES_PASSWORD: ${DB_PASSWORD}
-    ports: ["5432:5432"]
+    ports: ["${DB_PORT:-5432}:5432"]
     volumes: ["dbdata:/var/lib/postgresql"]
 
 volumes:

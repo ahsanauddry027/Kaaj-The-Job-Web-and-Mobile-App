@@ -15,7 +15,8 @@
 | Tool | Used for |
 |---|---|
 | **Claude** (Anthropic, claude.ai, model Claude Opus) | Planning documents, generating code, tests, documentation and diagrams; checking library versions and APIs against official sources |
-| Other AI tools | *None — add any other tool here (name and what it was used for) before submitting* |
+| **Claude Code** (Anthropic, Claude inside VS Code on my PC, model Claude Opus) | Milestone 2: rebuilding the Android `data/` package, building and testing the app, the Docker database, running the app's code against the backend, a backend bug fix, the GitHub step-by-step guide (chat 6 in `AI_Prompts.md`) |
+| Other AI tools | None |
 
 Purpose (all that apply):
 
@@ -58,12 +59,20 @@ Every prompt is in [`AI_Prompts.md`](AI_Prompts.md), with links to the full conv
    `Doc/Guides/06_MVC_Architecture`.
 9. **GitHub.** Claude rewrote the root `README.md`, committed the project in five commits (pushed from my own GitHub account),
    and wrote `Doc/Guides/07_Push_Both_Apps_Separately` and the Android repository's README.
+10. **Milestone 2 with Claude Code.** The `.gitignore` rule `data/` (meant for uploaded files) had also kept
+    `android/app/src/main/java/app/kaaj/android/data/` out of Git, so the app's networking, models and repositories
+    were missing. Claude Code wrote them again from how the screens use them and from the backend's API, added
+    `NetworkTest.kt`, fixed the rule (`/data/`), fixed a build error in `SearchScreen.kt`, made `compose.yaml` use its own
+    project name and `DB_PORT`, fixed applying for a job in `ApplicationService` (`saveAndFlush`), and wrote
+    `Doc/AI_Declaration.txt` and `Doc/Guides/08_Milestone_2_Step_by_Step.md`.
 
 **How the work was checked.** Claude ran the SQL migrations on PostgreSQL, ran the web tests and build,
 checked the Java code with the Java compiler, and checked library APIs against their official source code
-and documentation (Sources, below). The Android code could not be compiled in Claude's environment, so I
-built and ran it myself in Android Studio, and ran `.\mvnw.cmd test` and `.\gradlew.bat test`.
-*(Keep this sentence only once you have done it.)*
+and documentation (Sources, below). The Android code could not be compiled in Claude's environment. For
+Milestone 2, Claude Code built it on my PC (`.\gradlew.bat assembleDebug testDebugUnitTest`, 29 tests pass),
+ran `.\mvnw.cmd test` with Docker running, and ran the app's data layer against the backend on the Docker
+database for every role. I then ran the app on the emulator myself for the demo video.
+*(Keep the last sentence only once you have done it.)*
 
 ## 4. AI-assisted files
 

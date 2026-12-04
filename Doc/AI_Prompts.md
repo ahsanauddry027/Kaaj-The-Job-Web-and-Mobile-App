@@ -174,3 +174,37 @@ Output: a "Tech stack and exact versions" section in `Doc/Kaaj_Web_App_Member3_U
 
 Outputs: guide 04 Part 1 rewritten as a pgAdmin 4 walkthrough from installing PostgreSQL, Step A4 (the tables in pgAdmin), more fixes in
 Part E; pgAdmin steps in `Doc/Kaaj_Web_App_Member3_Update.md`, `README.md` and the Android repository's README; PostgreSQL 14+ stated as supported.
+
+## 6. Milestone 2: rebuilding the Android data layer, the Docker database, running it, and the GitHub steps
+
+**Tool:** Claude Code (Claude, model Opus, inside VS Code on my own PC), 4–5 December 2026. Unlike the chats above,
+it could read and run the project on my computer (Gradle, Maven, Docker, the Android emulator).
+
+> read all the .MD files of All the folders, I want to know only about the context related to Android version App, tomorrow is
+> the 50% completion deadline. read this guide lines:
+> (pasted: the course lab plan with the milestone deadlines, the report template, and the AI usage declaration template)
+
+Output: an answer only (what the documents say about the Android app and Milestone 2). It also found that the folder
+`android/app/src/main/java/app/kaaj/android/data/` (networking, models, repositories) was missing: the `.gitignore` rule
+`data/` (meant for uploaded files) had also matched this source folder, so it never reached GitHub or this PC.
+
+> I haven't uploaded it in github still, can you guide me step by step about how can i upload it to github for project milestone 2.
+> I want to do it by myself. and I also want to connect it to backend, and I am using postgre inside docker, so help me achieve that
+> as well.
+
+Outputs:
+- The `data/` package written again (10 files) from how the screens use it and from the backend's API: `Models.kt`, `KaajApi.kt`,
+  `Network.kt`, `Interceptors.kt`, `KaajCookieJar.kt`, `PrefsCookieStorage.kt`, `Repositories.kt`, `AppContainer.kt`, `DocumentFiles.kt`,
+  and the test `NetworkTest.kt` (fake server: CSRF token, retry after 403, error messages, session expiry).
+- `.gitignore`: `data/` → `/data/` (only the top-level uploads folder is ignored now).
+- `SearchScreen.kt`: `setCategory` renamed `chooseCategory` (it clashed with the `category` property's setter; the build failed).
+- `compose.yaml`: a fixed project name (`kaaj-android`) and the port from `DB_PORT`, so this database does not clash with PostgreSQL
+  installed on the PC (5432) or the CSE471 group's Docker database (5433).
+- A backend fix in `ApplicationService.apply`: `save` → `saveAndFlush`. Applying for a job failed with 409, because the timeline row
+  was written before the application row existed. Found by running the Android data layer against the real backend.
+- `Doc/AI_Declaration.txt` (the course template), this section, and `Doc/Guides/08_Milestone_2_Step_by_Step.md`
+  (the GitHub steps, for me to run myself).
+
+How it was checked: `.\gradlew.bat assembleDebug testDebugUnitTest` (29 tests pass), `.\mvnw.cmd test` with Docker running, and
+every repository call (sign-in, register, employer profile and document upload, jobs, admin approve/reject, search, save, apply,
+shortlist, withdraw) against the backend on the Docker database.

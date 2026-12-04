@@ -66,7 +66,8 @@ class JobSearch {
         if (!text.isEmpty()) {
             params.put("q", text);
             params.put("like", "%" + escapeLike(text) + "%");
-            where.append("""
+            // The space first: a text block drops its leading indentation, so without it the SQL read ":nowAND (".
+            where.append(' ').append("""
                      AND (j.title_bn ILIKE :like OR j.title_en ILIKE :like
                           OR word_similarity(:q, j.title_bn) > 0.4 OR word_similarity(:q, j.title_en) > 0.4
                           OR j.occupation_id IN (

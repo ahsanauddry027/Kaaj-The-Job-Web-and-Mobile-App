@@ -34,10 +34,15 @@ The Android app (`android/`) talks to the Spring Boot backend in this repository
 
 ## Run it
 
-You need **JDK 25**, **PostgreSQL 14 or newer** with **pgAdmin 4**, and **Android Studio**.
+You need **JDK 25**, **Android Studio**, and PostgreSQL 14 or newer: either **Docker Desktop** (easiest) or PostgreSQL with **pgAdmin 4**.
 
-1. In **pgAdmin 4**, right-click **Databases → Create → Database…** and create `kaaj` (Encoding `UTF8`). Copy `.env.example` to `.env`
-   and set `DB_PASSWORD` (the `postgres` password pgAdmin uses). The backend creates the tables itself.
+1. The database. Copy `.env.example` to `.env`, then either:
+   - **Docker:** in `.env` set `DB_USER=kaaj`, any `DB_PASSWORD`, and `DB_PORT=5434` if PostgreSQL is also installed on the PC
+     (it uses 5432). Then run `docker compose up -d`. This starts PostgreSQL 18 with an empty `kaaj` database.
+   - **pgAdmin 4:** right-click **Databases → Create → Database…** and create `kaaj` (Encoding `UTF8`); in `.env` set
+     `DB_PASSWORD` (the `postgres` password pgAdmin uses).
+
+   Either way, the backend creates the tables itself.
 2. Start the backend with the demo data (port **1027**):
    ```powershell
    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"

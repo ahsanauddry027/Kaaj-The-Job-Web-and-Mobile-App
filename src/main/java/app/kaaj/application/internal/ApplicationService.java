@@ -85,7 +85,9 @@ class ApplicationService {
             events.record(application.getId(), before, ApplicationStatus.APPLIED, Actor.SEEKER, message, now);
             return application;
         }
-        Application application = applications.save(Application.apply(jobId, seekerUserId, message, score, idempotencyKey, now));
+        // saveAndFlush, not save: the timeline row below is written with plain SQL and points at this row, so the
+        // application must be in the database first (save alone waits until the end of the transaction).
+        Application application = applications.saveAndFlush(Application.apply(jobId, seekerUserId, message, score, idempotencyKey, now));
         events.record(application.getId(), null, ApplicationStatus.APPLIED, Actor.SEEKER, message, now);
         return application;
     }
