@@ -2,7 +2,9 @@
 
 **Owner:** Ahsan Habib (22201027) · GitHub `ahsanauddry027` · `ahsan.habib1@g.bracu.ac.bd`
 **Project folder:** `C:\Users\UseR\Desktop\Projects\studentapi`
-**Last updated:** 18 November 2026
+**Last updated:** 18 November 2026 · **5 December 2026:** Member-3's CSE471 modules are now Module 1 employer profile and
+verification, Module 2 post and manage jobs, Module 3 AI job-post assistant + scam screening and moderation. The work log
+below keeps the numbering used at the time (screening as Module 2, jobs in Module 1)
 
 This file is the single place to start from. It describes the whole project as it stands: what was built, how it fits together,
 which decisions were made and why, how it was checked, where every generated file is, and **what is still left**, especially for the web app.
@@ -54,7 +56,7 @@ chat) is in `Doc/source-documents/`; section 12 lists which parts are not built 
 | Team | 3 members (Ahsan is **Member-3**) | **Ahsan alone** (single member) |
 | Front end | **Web app**: React + TypeScript (`web/`) | **Android app**: Kotlin + Jetpack Compose (`android/`) |
 | Backend | The same Spring Boot backend (`src/`) | The same Spring Boot backend (`src/`) |
-| Scope built so far | **All of Member-3's features**: Module 1 (employer profile and verification; post and manage jobs), Module 2 (scam screening and moderation), Module 3 (AI job-post assistant) + admin queues + shared setup | Every role: sign-in, employer verification, jobs, admin queue, and the whole job seeker side with ranked applicants |
+| Scope built so far | **All of Member-3's features**: Module 1 (employer profile and verification), Module 2 (post and manage jobs), Module 3 (AI job-post assistant; scam screening and moderation) + admin queues + shared setup | Every role: sign-in, employer verification, jobs, admin queue, and the whole job seeker side with ranked applicants |
 | Deadlines | Per the CSE471 course plan | Milestone 1 (wireframe + schema) **submitted**; lab exam **Tue 1 Dec 2026**; **Milestone 2 Sat 5 Dec 2026, 11:59 pm** (registration/login + 2–3 features + 5–8 min video, 50%); **Final Sat 12 Dec 2026, 11:59 pm** (code, report, wireframe and schema diagrams + 8–10 min video, 40%) |
 | Submission | Group repository (to be agreed with the team); one push per module, see `Doc/Guides/05_GitHub_Files_Per_Module.md` and guide 07 | GitHub, **public or shared with `rahman9909`** (its own repository, `Kaaj-The-Job-Android`, see guide 07); AI declaration with all prompts and documents in `/Doc` |
 
@@ -136,7 +138,7 @@ Everything is free and publicly available.
 | `identity` | Users and roles (SEEKER, EMPLOYER, ADMIN), session sign-in, `/auth/csrf`, stand-in email+password registration, first admin at start-up, audit log, `SecurityConfig`; `UserAdmin` (suspend/reactivate with audit) and `SuspendedUserFilter` (a suspended user's next request is refused with 403 `auth.suspended` and their session ends) | Shared setup; suspension for Module 2 |
 | `employer` | Feature: employer profile and verification; admin queue; `EmployerVerified` / `EmployerRejected` events; trust score 0.5 → 0.8 when verified | Member-3 (web + Android) |
 | `job` | Feature: post and manage jobs; status rules; 30-day expiry (checked hourly); **`JobRuleChecks`** (block / review / question findings) and `JobModeration` (publish, hold, block, restore) for screening; the **job-post assistant** (`JobDrafts`, `SentenceFacts`, `DraftTemplate`, `OccupationFinder`, `POST /employer/jobs/drafts`); **public job search** (`JobSearch`, Haversine distance in SQL) and **saved jobs**, served by `JobSearchController` and `JobSearchService` (split out of `PublicJobController` so the group copy builds without them) | Member-3 (Modules 1–3); search and saved jobs added for Android (Member-1's in CSE471) |
-| `trust` | Module 2: `Screening` decides every submitted post (rules, then the optional AI check); reports (one per user per post, 10 a day, 3 hide a post); one open case per post; admin decisions REMOVE_POST, SUSPEND_EMPLOYER (both need a note), DISMISS; `JobRemovedAsScam` event | Member-3 (Module 2) |
+| `trust` | Module 3: `Screening` decides every submitted post (rules, then the optional AI check); reports (one per user per post, 10 a day, 3 hide a post); one open case per post; admin decisions REMOVE_POST, SUSPEND_EMPLOYER (both need a note), DISMISS; `JobRemovedAsScam` event | Member-3 (Module 2) |
 | `seeker` | Job seeker profile with completeness meter; home location rounded to 0.005° (about 500 m) for privacy | Android build |
 | `application` | One-click apply (Idempotency-Key), timeline events, withdraw, ranked applicants with a **rule-based** match score, employer decisions, audit log | Android build |
 
@@ -222,17 +224,17 @@ Never edit a migration that has already run; add a new one.
 | Post a job / edit (4 steps) | `/employer/jobs/new`, `/employer/jobs/:id/edit` | Done: Zod rules, taxonomy picker, map, wage range required |
 | **Job-post assistant** ("Write it for me", above the form on a new post) | `/employer/jobs/new` | Done (Module 3): one sentence in Bangla, Banglish or English → title and description in both languages, facts, questions to answer, red flags; "Use this draft" fills the form; blocked when the sentence asks job seekers for money |
 | Job page (employer) | `/employer/jobs/:id` | Done; shows **why a post is in review or blocked** (the rule findings and the admin's note) |
-| Public job page with the Verified badge | `/jobs/:id` | Done; "Kaaj never asks job seekers for money" note and a **Report this post** form (Module 2) |
+| Public job page with the Verified badge | `/jobs/:id` | Done; "Kaaj never asks job seekers for money" note and a **Report this post** form (Module 3) |
 | Admin verification queue | `/admin/verification` | Done: document preview, approve, reject with a reason |
-| **Admin moderation queue** | `/admin/cases` | Done (Module 2): Open / Removed / Dismissed tabs, most-reported first, red flags highlighted in both languages, rule and AI findings, reports, employer card; remove the post or suspend the employer (a note is required; suspending asks to confirm) or dismiss |
+| **Admin moderation queue** | `/admin/cases` | Done (Module 3): Open / Removed / Dismissed tabs, most-reported first, red flags highlighted in both languages, rule and AI findings, reports, employer card; remove the post or suspend the employer (a note is required; suspending asks to confirm) or dismiss |
 | Job seeker home | `/seeker` | **Placeholder only** (see section 12.3) |
 
 Shared pieces: `AppLayout` (navigation, language switch), `FileUpload`, `MapPicker`, `TaxonomyPicker`, `StatusBadge`, `Toast`, `lib/api.ts`
 (cookies, CSRF, ProblemDetail), `lib/format.ts` (Bangla digits, lakh grouping, taka), `i18n/bn.json` and `en.json`.
-Module 2 and 3 pieces: `AssistantPanel`, `FindingList`, `ReportButton`, `ModerationPage`, `lib/trust.ts` (highlighting that never splits a Bangla
+Module 3 pieces: `AssistantPanel`, `FindingList`, `ReportButton`, `ModerationPage`, `lib/trust.ts` (highlighting that never splits a Bangla
 letter from its vowel sign, note rules), `draftToForm` in `employer-jobs/schema.ts`.
 Tests: 9 Vitest files, 33 tests (form rules, formatting, verification banner, upload checks, translations, highlighting and note rules, the
-assistant filling the form, and the MVC check that no page calls the server directly). Screenshots of every page (33): `Doc/screenshots/web/` (20–33 are the Module 2 and 3 screens).
+assistant filling the form, and the MVC check that no page calls the server directly). Screenshots of every page (33): `Doc/screenshots/web/` (20–33 are the Module 3 screens: the assistant and scam screening).
 
 ## 8. The Android app
 
@@ -263,7 +265,7 @@ With scam screening on, an employer's post may come back **in review** or **bloc
 | SQL migrations and demo data | Ran on PostgreSQL 16 in order; search queries and demo data run | — |
 | Backend Java | Parsed and checked with `javac` (without the Spring jars) and a filter for real errors; risky Spring Boot 4.1 / Security 7 / Modulith / Testcontainers APIs matched against their source; match score and rounding run in plain Java | **`.\mvnw.cmd test` has never been run** (Maven Central was not reachable from the AI's workspace) |
 | Web app | `npm run build`, Vitest tests passed (33), lint clean for the new files, clicked through in Chrome against a **mock API** with the same JSON (screenshots in `Doc/screenshots/web/`) | Run it once against the **real** backend |
-| Module 2 and 3 logic | The scam patterns and the assistant's sentence reading run in plain Java through a small harness (Karim's sentence gives 2 openings, Tk 16,000–20,000 a month, 08:00–18:00, Tongi); the trust SQL ran on PostgreSQL 16 | The Spring tests `TrustFlowTests`, `JobDraftFlowTests` (Docker) |
+| Module 3 logic | The scam patterns and the assistant's sentence reading run in plain Java through a small harness (Karim's sentence gives 2 openings, Tk 16,000–20,000 a month, 08:00–18:00, Tongi); the trust SQL ran on PostgreSQL 16 | The Spring tests `TrustFlowTests`, `JobDraftFlowTests` (Docker) |
 | Group-repository pushes | Pushes 1, 2 and 3 rebuilt one after another: after each, the web app type-checks, tests pass and it builds, migrations and demo data run, and every Java class used is present | Run `Copy-Push.ps1` on Windows (it was not run here) |
 | Android app | Static checks only: brace balance, imports, every `R.string`/`R.drawable` reference exists, library APIs checked against their source and the Android docs | **Never compiled.** Run `.\gradlew.bat test` and the app in Android Studio. If sync fails on `compileSdk { version = release(37) }`, use `compileSdk = 37` |
 
@@ -431,10 +433,11 @@ the README and the Android README got short pgAdmin steps too.
 
 | Item | State |
 |---|---|
-| Module 1: employer profile and verification; post and manage jobs | Done |
-| Module 2: scam screening and moderation | **Done** (18 Nov 2026): rules + optional AI check, reports, moderation queue, remove / suspend / dismiss, employer notice. Still to do: run `TrustFlowTests` and try it against the real backend |
+| Module 1: employer profile and verification | Done |
+| Module 2: post and manage jobs | Done |
+| Module 3: scam screening and moderation | **Done** (18 Nov 2026): rules + optional AI check, reports, moderation queue, remove / suspend / dismiss, employer notice. Still to do: run `TrustFlowTests` and try it against the real backend |
 | Module 3: AI job-post assistant | **Done** (18 Nov 2026): sentence → two-language draft (AI or templates), questions, red flags, "Use this draft". Still to do: run `JobDraftFlowTests`, try it with a Gemini key |
-| Pushing to the group repository | Ready: `Doc/Guides/05_GitHub_Files_Per_Module.md`, Part W (one branch and pull request per module) |
+| Pushing to the group repository | One branch and pull request per module. The file lists in `Doc/Guides/05_GitHub_Files_Per_Module.md`, Part W, still follow the old split (jobs in push 1, screening in push 2) and must be redone first |
 | Finish tasks (context file §22) | Deployment on a free server, the demo script and a backup video |
 
 Account administration (suspend, reactivate or change a user's role from an admin page) is **Member-1's** in the final CSE471 plan.

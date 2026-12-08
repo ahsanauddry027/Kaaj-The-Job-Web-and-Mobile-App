@@ -120,9 +120,10 @@ cookie + CSRF.
 
 | Module | Feature | Highlights |
 |:---:|---|---|
-| **1** | 🏢 Employer profile and verification<br/>📝 Post and manage jobs | Map pin (Leaflet + OpenStreetMap), document checks, verification states, a 4-step form with Bangla digits, status rules, 30-day expiry, repost |
-| **2** | 🛡️ Scam screening and moderation | Bangla/Banglish/English rule checks: **asking job seekers for money blocks a post**; phone numbers, "WhatsApp only", easy money or overseas jobs without a licence go to review; optional free AI check; 3 reports hide a post; moderation queue with highlights; suspension |
+| **1** | 🏢 Employer profile and verification | Map pin (Leaflet + OpenStreetMap), document checks, verification states, admin queue |
+| **2** | 📝 Post and manage jobs | A 4-step form with Bangla digits, wage range required, status rules (pause, close, repost), 30-day expiry |
 | **3** | 🤖 AI job-post assistant | `2 jon pickup driver lagbe, Tongi, beton 16-20 hajar, sokal 8ta theke sondha 6ta` → title and description in **both languages**, openings, wage, hours and place filled in, questions about what is missing, red flags. Works **without an AI key** (templates); uses free Gemini or Groq when a key is set |
+| **3** | 🛡️ Scam screening and moderation | Bangla/Banglish/English rule checks: **asking job seekers for money blocks a post**; phone numbers, "WhatsApp only", easy money or overseas jobs without a licence go to review; optional free AI check; 3 reports hide a post; moderation queue with highlights; suspension |
 
 ## 📸 Screenshots
 
@@ -188,7 +189,7 @@ src/main/java/app/kaaj/
 ├── employer/    Feature 3: business profile, document, verification, admin queue
 ├── job/         Feature 4: job posts, status rules, events, 30-day expiry; rule checks; Module 3 job-post assistant;
 │                job search and saved jobs (JobSearchController)
-├── trust/       Module 2: screening of every post, reports, moderation queue and decisions
+├── trust/       Module 3: screening of every post, reports, moderation queue and decisions
 ├── seeker/      job seeker profile with completeness meter                    (Android build)
 └── application/ one-click apply, tracking timeline, ranked applicants        (Android build)
 src/main/resources/
