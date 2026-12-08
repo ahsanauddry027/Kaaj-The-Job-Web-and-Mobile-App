@@ -42,6 +42,15 @@ data class LoginRequest(val email: String, val password: String)
 @Serializable
 data class RegisterRequest(val email: String, val password: String, val role: Role)
 
+@Serializable
+data class GoogleChallenge(val clientId: String, val nonce: String)
+
+@Serializable
+data class GoogleTokenRequest(val idToken: String, val role: Role? = null)
+
+@Serializable
+data class VerifyEmailRequest(val registration: RegisterRequest, val code: String)
+
 // ---------------------------------------------------------------- employer profile and verification
 
 @Serializable

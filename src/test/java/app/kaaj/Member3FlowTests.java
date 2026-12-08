@@ -20,6 +20,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
@@ -31,7 +32,6 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -49,14 +49,12 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
         "kaaj.admin.password=Admin@12345",
         "kaaj.files.dir=target/test-uploads"
 })
-class Member3FlowTests {
+class Member3FlowTests extends EmailRegistrationFixture {
 
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
 
-    @Autowired
-    MockMvc mvc;
 
     @Autowired
     JobService jobService;
@@ -116,8 +114,12 @@ class Member3FlowTests {
         // Only admins reach the queue; only employers reach the job API
         mvc.perform(get("/api/v1/admin/employers").session(karim)).andExpect(status().isForbidden());
         MockHttpSession rahim = signUp("rahim-" + UUID.randomUUID() + "@test.kaaj", "SEEKER");
-        mvc.perform(get("/api/v1/employer/jobs").session(rahim)).andExpect(status().isForbidden());
-        mvc.perform(get("/api/v1/employer/jobs")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/v1/employer/jobs").session(rahim).locale(Locale.forLanguageTag("bn")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.detail").value("আপনার এই কাজের অনুমতি নেই।"));
+        mvc.perform(get("/api/v1/employer/jobs").locale(Locale.forLanguageTag("bn")))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.detail").value("অনুগ্রহ করে সাইন ইন করুন।"));
 
         // The admin approves: the waiting post goes live with the Verified badge
         mvc.perform(post("/api/v1/admin/employers/" + employerId + "/verification").session(admin).with(csrf())
@@ -307,15 +309,6 @@ class Member3FlowTests {
         return employer;
     }
 
-    private MockHttpSession signUp(String email, String role) throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        mvc.perform(post("/api/v1/auth/register").session(session).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"%s\",\"password\":\"Secret@123\",\"role\":\"%s\"}".formatted(email, role)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.role").value(role));
-        return session;
-    }
 
     private MockHttpSession signIn(String email, String password) throws Exception {
         MockHttpSession session = new MockHttpSession();

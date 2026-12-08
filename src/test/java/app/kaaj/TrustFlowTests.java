@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.UUID;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -25,7 +24,6 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -47,14 +45,12 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
         "kaaj.admin.password=Admin@12345",
         "kaaj.files.dir=target/test-uploads"
 })
-class TrustFlowTests {
+class TrustFlowTests extends EmailRegistrationFixture {
 
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18");
 
-    @Autowired
-    MockMvc mvc;
 
     // ------------------------------------------------------------------ screening
 
@@ -208,14 +204,6 @@ class TrustFlowTests {
         return employer;
     }
 
-    private MockHttpSession signUp(String email, String role) throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        mvc.perform(post("/api/v1/auth/register").session(session).with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"%s\",\"password\":\"Secret@123\",\"role\":\"%s\"}".formatted(email, role)))
-                .andExpect(status().isOk());
-        return session;
-    }
 
     private MockHttpSession signIn(String email, String password) throws Exception {
         MockHttpSession session = new MockHttpSession();

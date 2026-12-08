@@ -2,6 +2,8 @@
 
 **Kaaj – The Job** · Ahsan Habib (22201027) · GitHub: `ahsanauddry027` · written 18 November 2026
 
+**December update.** Part W, its PDF and the three web copy lists describe the November module split. The revised assignment places employer verification in Module 1, job posting in Module 2, and the drafting assistant and scam moderation in Module 3. Use the feature names when matching a file list to the current assignment. [Revised feature list](../Kaaj_Web_App_Member3_Update.md#1-my-four-features)
+
 You have **two repositories** to feed from the same `studentapi` folder:
 
 | | **Web app → CSE471 group repository** (Part W) | **Android app → your own `Kaaj-The-Job` repository** (Part A) |

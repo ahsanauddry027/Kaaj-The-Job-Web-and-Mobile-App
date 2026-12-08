@@ -61,7 +61,7 @@ public class AppUser implements Persistable<UUID> {
         user.role = role;
         user.locale = "bn";
         user.status = Status.ACTIVE;
-        // Stand-in sign-up has no email code yet (Member-2's S5 adds it), so the address counts as verified.
+        // Called after email verification or by the trusted first-admin initializer.
         user.emailVerified = true;
         user.createdAt = now;
         return user;
@@ -90,6 +90,16 @@ public class AppUser implements Persistable<UUID> {
     public String getEmail() {
         return email;
     }
+
+    boolean isEmailVerified() { return emailVerified; }
+
+    void replaceUnverifiedCredentials(Role chosenRole) {
+        passwordHash = null;
+        role = chosenRole;
+    }
+
+    String getGoogleSub() { return googleSub; }
+    void linkGoogle(String sub) { googleSub = sub; emailVerified = true; }
 
     public String getPasswordHash() {
         return passwordHash;

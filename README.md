@@ -22,7 +22,6 @@ with **verified employers**. One Spring Boot backend serves a React web app and 
 ![Kotlin course](https://img.shields.io/badge/Kotlin_course-single_member-7F52FF)
 ![Languages](https://img.shields.io/badge/UI-Bangla_%2B_English-0E7490)
 ![Free AI](https://img.shields.io/badge/AI-Gemini_%2F_Groq_(optional%2C_free)-8E75B2?logo=googlegemini&logoColor=white)
-![Status](https://img.shields.io/badge/status-built%2C_testing_next-F59E0B)
 
 [**Features**](#-features) · [**Screenshots**](#-screenshots) · [**Architecture**](#-architecture) · [**Quick start**](#-quick-start) · [**API**](#-api) · [**Guides**](#-guides)
 
@@ -71,7 +70,7 @@ cookie + CSRF.
 | | In numbers |
 |---|---|
 | 🧱 **Backend modules** | `identity` · `employer` · `job` · `trust` · `seeker` · `application` · `shared` |
-| 🧪 **Tests** | 24 JUnit test files (end-to-end ones with Testcontainers) · 33 web tests · 29 Android tests · MVC layer checks |
+| 🧪 **Tests** | 24 JUnit test files (end-to-end ones with Testcontainers) · web tests with Vitest · Android unit tests with JUnit · MVC layer checks |
 | 📚 **Documents** | 7 guides (Markdown + PDF), the project context, AI declaration and prompts, diagrams, 33 screenshots |
 | 💸 **Cost** | Every tool and library is free; the AI keys are optional free tiers |
 | 🔒 **Never committed** | `.env` (passwords) and uploaded files (`data/`) |
@@ -120,9 +119,10 @@ cookie + CSRF.
 
 | Module | Feature | Highlights |
 |:---:|---|---|
-| **1** | 🏢 Employer profile and verification<br/>📝 Post and manage jobs | Map pin (Leaflet + OpenStreetMap), document checks, verification states, a 4-step form with Bangla digits, status rules, 30-day expiry, repost |
-| **2** | 🛡️ Scam screening and moderation | Bangla/Banglish/English rule checks: **asking job seekers for money blocks a post**; phone numbers, "WhatsApp only", easy money or overseas jobs without a licence go to review; optional free AI check; 3 reports hide a post; moderation queue with highlights; suspension |
+| **1** | 🏢 Employer profile and verification | Map pin (Leaflet + OpenStreetMap), document checks, verification states, admin queue |
+| **2** | 📝 Post and manage jobs | A 4-step form with Bangla digits, wage range required, status rules (pause, close, repost), 30-day expiry |
 | **3** | 🤖 AI job-post assistant | `2 jon pickup driver lagbe, Tongi, beton 16-20 hajar, sokal 8ta theke sondha 6ta` → title and description in **both languages**, openings, wage, hours and place filled in, questions about what is missing, red flags. Works **without an AI key** (templates); uses free Gemini or Groq when a key is set |
+| **3** | 🛡️ Scam screening and moderation | Bangla/Banglish/English rule checks: **asking job seekers for money blocks a post**; phone numbers, "WhatsApp only", easy money or overseas jobs without a licence go to review; optional free AI check; 3 reports hide a post; moderation queue with highlights; suspension |
 
 ## 📸 Screenshots
 
@@ -188,7 +188,7 @@ src/main/java/app/kaaj/
 ├── employer/    Feature 3: business profile, document, verification, admin queue
 ├── job/         Feature 4: job posts, status rules, events, 30-day expiry; rule checks; Module 3 job-post assistant;
 │                job search and saved jobs (JobSearchController)
-├── trust/       Module 2: screening of every post, reports, moderation queue and decisions
+├── trust/       Module 3: screening of every post, reports, moderation queue and decisions
 ├── seeker/      job seeker profile with completeness meter                    (Android build)
 └── application/ one-click apply, tracking timeline, ranked applicants        (Android build)
 src/main/resources/
@@ -209,7 +209,7 @@ web/src/
 
 ## 🚀 Quick start
 
-> **You need:** JDK 25 · Node.js 24 LTS · PostgreSQL 14+ with pgAdmin 4 · Android Studio for the app
+> **You need:** JDK 25 · Node.js 24.15+ (24 LTS) · PostgreSQL 14+ with pgAdmin 4 · Android Studio for the app
 
 **1. Database and settings**
 
@@ -234,7 +234,7 @@ API docs: <http://localhost:1027/swagger-ui.html>
 
 ```powershell
 cd web
-npm install
+npm ci
 npm run dev                        # http://localhost:5173
 ```
 
@@ -260,12 +260,20 @@ Password for every demo account: **`Kaaj@12345`**
 | `rahim@demo.kaaj` · `sumi@demo.kaaj` · `jamal@demo.kaaj` | 👷 Job seekers | Search, save, apply, track (Android) |
 | `admin@kaaj.local` / `Admin@12345` | 🛡️ Admin | **Employer verification** and **Moderation** (from `.env`) |
 
+## Email verification
+
+New users choose an email, password and role. Kaaj emails a six-digit code and creates the account when they enter it. Returning users and seeded demo accounts sign in with their existing password. The code is valid for ten minutes. A new code replaces the previous one. Users can request another after one minute, up to five sends per address per hour.
+
+1. Turn on [2-Step Verification](https://myaccount.google.com/security) for the Gmail account that will send the messages. Create an [App Password](https://myaccount.google.com/apppasswords) named `Kaaj`. Some school or work accounts restrict this feature. [Google account help](https://support.google.com/accounts/answer/185833)
+2. In PowerShell at the repository root, run `powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\configure-gmail.ps1`. Enter the sender address and the App Password at the hidden prompt. The script sets `MAIL_USERNAME`, `MAIL_APP_PASSWORD` and a random `KAAJ_CODE_SECRET` in the backend's ignored `.env`. When configuring a deployed server, set the same three environment variables in its secret settings. All instances using one database must share the same code secret.
+3. Restart the backend from this directory. It uses `smtp.gmail.com` on port `587` with required STARTTLS. Open **Create account**, register a new address whose inbox you can check, enter the latest code, then sign out and sign back in with the password. If delivery fails, check the sender credentials and outbound access to port 587. Without configured mail, existing accounts can still sign in.
+
 ## 🧪 Tests
 
 ```powershell
 .\mvnw.cmd test                   # Java: rules, status flows, files, modules, MVC layers; end-to-end tests need Docker Desktop
-cd web; npm test                  # TypeScript: form rules, formatting, highlighting, the assistant, MVC layers
-cd android; .\gradlew.bat test    # Kotlin: form rules, formatting, the HTTP layer against a fake server
+npm --prefix web test             # Web tests
+.\android\gradlew.bat -p android testDebugUnitTest lintDebug assembleDebug
 ```
 
 Postman: import [`postman/Kaaj_Member3.postman_collection.json`](postman/Kaaj_Member3.postman_collection.json) and run the folders in order.
@@ -281,7 +289,7 @@ All endpoints are under `/api/v1`. Errors are RFC 9457 ProblemDetail in the requ
 | Method | Path | Who | Purpose |
 |---|---|---|---|
 | GET | `/api/v1/auth/csrf` | anyone | Sets the `XSRF-TOKEN` cookie (send it back as `X-XSRF-TOKEN`) |
-| POST | `/api/v1/auth/login`, `/auth/register`, `/auth/logout` | anyone | Session sign-in (stand-in) |
+| POST | `/api/v1/auth/login`, `/auth/register`, `/auth/verify-email`, `/auth/logout` | anyone | Email-verified sign-up and password sign-in |
 | GET | `/api/v1/me` | signed in | The current user |
 | GET | `/api/v1/taxonomy/occupations?q=`, `/taxonomy/skills?q=` | anyone | Bangla/Banglish/English search |
 | GET, PUT | `/api/v1/employer/profile` | employer | Business profile |
@@ -357,3 +365,16 @@ replaced by Kaaj on 19 November 2026; it is still in the history (commit `84a5a3
 <div align="center">
 <sub>কাজ · Made in Bangladesh, for the people who keep it running.</sub>
 </div>
+
+## Sign in with Google
+
+1. In [Google Auth Platform](https://console.cloud.google.com/auth/overview), select your Kaaj project. Complete **Branding** with the app name and contact email. Select **External** under **Audience** if people outside your Google Workspace will use Kaaj. While testing, add the Google accounts you will use as test users if prompted.
+2. Under **Clients**, create a **Web application** client. For the Vite development server, add `http://localhost:5173/login/oauth2/code/google` under **Authorized redirect URIs**. If you open the bundled app directly on a backend port, add that exact origin plus `/login/oauth2/code/google` as another URI. Production uses your public HTTPS origin. Behind a reverse proxy, have it overwrite the forwarded host and scheme with the public values, restrict direct access to the backend, and set `SERVER_FORWARD_HEADERS_STRATEGY=framework` so Spring builds the same callback.
+3. Download that Web client's JSON to a private folder outside Git. Run the following in the backend checkout that serves your web app or Android app. Repeat for each backend you run. The script updates only the two Google OAuth settings in its ignored `.env`. Restart that backend. On a hosted server, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in the server's private environment.
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File .\configure-google.ps1
+   ```
+
+4. In the **same Google Cloud project**, add an **Android** OAuth client with package `app.kaaj.android` and the SHA-1 of the certificate that signed the installed APK. Use `.\gradlew.bat :app:signingReport` from the Android project's `android` directory for your debug certificate. For Google Play releases, register the Play App Signing certificate as another Android client. In the Android app’s **Server address** setting, the emulator reaches your computer at `10.0.2.2`. For example, use `http://10.0.2.2:8081` for a web backend running on port 8081, or `http://10.0.2.2:1027` for the standalone app backend. The app obtains the public Web client ID from the selected backend and opens Android Credential Manager. Use an Android device with an added Google account and Google Play services, or a Google Play emulator image. [Android sign-in setup](https://developer.android.com/identity/sign-in/credential-manager-siwg-implementation)
+5. For a new account, open **Create account**, choose Job seeker or Employer, and select **Continue with Google**. Sign out, then use **Continue with Google** on the login screen. Both clients can use the same account when they point to the same backend and database. Existing verified Gmail and Google Workspace accounts keep their Kaaj roles. A previously unlinked third-party email or administrator account uses its original sign-in method.

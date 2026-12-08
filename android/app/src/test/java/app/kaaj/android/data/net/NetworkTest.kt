@@ -5,6 +5,11 @@ import app.kaaj.android.data.EmployerRepository
 import app.kaaj.android.data.JobRepository
 import app.kaaj.android.data.model.JobStatus
 import app.kaaj.android.data.model.Role
+import app.kaaj.android.data.model.RegisterRequest
+import app.kaaj.android.data.model.GoogleTokenRequest
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.coroutines.test.runTest
 import okhttp3.Cookie
 import okhttp3.mockwebserver.Dispatcher
@@ -50,8 +55,56 @@ class NetworkTest {
         }
     }
 
+    @Test
+    fun `Google challenge and exchange share cookies and start a Kaaj session`() = runTest {
+        answer { req ->
+            when (req.path) {
+                "/api/v1/auth/csrf" -> MockResponse().setResponseCode(204).addHeader("Set-Cookie", "XSRF-TOKEN=t1; Path=/")
+                "/api/v1/auth/google/challenge" -> json("""{"clientId":"web-id","nonce":"test-nonce"}""")
+                    .addHeader("Set-Cookie", "JSESSIONID=challenge; Path=/; HttpOnly")
+                "/api/v1/auth/google/token" -> json(meJson).addHeader("Set-Cookie", "JSESSIONID=signed-in; Path=/; HttpOnly")
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+        val auth = AuthRepository(api, cookies)
+        assertEquals("test-nonce", auth.googleChallenge().nonce)
+        assertEquals(Role.EMPLOYER, auth.googleSignIn(GoogleTokenRequest("sample", Role.EMPLOYER)).role)
+        server.takeRequest()
+        server.takeRequest()
+        val exchange = server.takeRequest()
+        assertTrue(exchange.getHeader("Cookie").orEmpty().contains("JSESSIONID=challenge"))
+        assertEquals("t1", exchange.getHeader("X-XSRF-TOKEN"))
+        assertEquals("sample", Json.parseToJsonElement(exchange.body.readUtf8()).jsonObject["idToken"]?.jsonPrimitive?.content)
+        assertTrue(cookies.loadForRequest(server.url("/")).any { it.name == "JSESSIONID" && it.value == "signed-in" })
+    }
+
     private fun json(body: String, code: Int = 200) =
         MockResponse().setResponseCode(code).setHeader("Content-Type", "application/json").setBody(body)
+
+    @Test
+    fun `requesting a registration code accepts an empty response and verification signs in`() = runTest {
+        answer { request ->
+            when (request.path) {
+                "/api/v1/auth/csrf" -> MockResponse().setResponseCode(204).addHeader("Set-Cookie", "XSRF-TOKEN=t1; Path=/")
+                "/api/v1/auth/register" -> MockResponse().setResponseCode(202)
+                "/api/v1/auth/verify-email" -> json(meJson).addHeader("Set-Cookie", "JSESSIONID=s1; Path=/; HttpOnly")
+                else -> MockResponse().setResponseCode(404)
+            }
+        }
+        val auth = AuthRepository(api, cookies)
+        val registration = RegisterRequest("karim@demo.kaaj", "Secret@123", Role.EMPLOYER)
+        auth.requestCode(registration)
+        assertFalse(cookies.loadForRequest(server.url("/")).any { it.name == "JSESSIONID" })
+        assertEquals(Role.EMPLOYER, auth.verify(registration, "012345").role)
+        server.takeRequest() // CSRF
+        assertEquals("/api/v1/auth/register", server.takeRequest().path)
+        val verify = server.takeRequest()
+        assertEquals("/api/v1/auth/verify-email", verify.path)
+        val body = Json.parseToJsonElement(verify.body.readUtf8()).jsonObject
+        assertEquals("012345", body.getValue("code").jsonPrimitive.content)
+        assertEquals(registration.email, body.getValue("registration").jsonObject.getValue("email").jsonPrimitive.content)
+        assertTrue(cookies.loadForRequest(server.url("/")).any { it.name == "JSESSIONID" })
+    }
 
     @Test
     fun `a change fetches the CSRF token first and sends it back in a header`() = runTest {

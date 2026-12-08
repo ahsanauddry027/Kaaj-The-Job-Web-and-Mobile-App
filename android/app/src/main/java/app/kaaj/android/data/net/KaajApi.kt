@@ -11,10 +11,13 @@ import app.kaaj.android.data.model.EmployerProfileInput
 import app.kaaj.android.data.model.Job
 import app.kaaj.android.data.model.JobHit
 import app.kaaj.android.data.model.JobInput
+import app.kaaj.android.data.model.GoogleChallenge
+import app.kaaj.android.data.model.GoogleTokenRequest
 import app.kaaj.android.data.model.LoginRequest
 import app.kaaj.android.data.model.Me
 import app.kaaj.android.data.model.MyApplication
 import app.kaaj.android.data.model.RegisterRequest
+import app.kaaj.android.data.model.VerifyEmailRequest
 import app.kaaj.android.data.model.SeekerProfile
 import app.kaaj.android.data.model.SeekerProfileInput
 import app.kaaj.android.data.model.Term
@@ -47,11 +50,20 @@ interface KaajApi {
     @GET("auth/csrf")
     suspend fun csrf()
 
+    @POST("auth/google/challenge")
+    suspend fun googleChallenge(): GoogleChallenge
+
+    @POST("auth/google/token")
+    suspend fun googleSignIn(@Body body: GoogleTokenRequest): Me
+
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequest): Me
 
     @POST("auth/register")
-    suspend fun register(@Body body: RegisterRequest): Me
+    suspend fun register(@Body body: RegisterRequest)
+
+    @POST("auth/verify-email")
+    suspend fun verifyEmail(@Body body: VerifyEmailRequest): Me
 
     @POST("auth/logout")
     suspend fun logout()

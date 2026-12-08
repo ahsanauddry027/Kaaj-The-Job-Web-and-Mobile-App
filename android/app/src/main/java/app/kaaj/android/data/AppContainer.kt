@@ -106,7 +106,14 @@ class AppContainer(context: Context) {
     )
     private val api = Network.api(client)
 
-    val auth = AuthRepository(api, cookies)
+    val auth = AuthRepository(api, cookies) {
+        try {
+            androidx.credentials.CredentialManager.create(appContext)
+                .clearCredentialState(androidx.credentials.ClearCredentialStateRequest())
+        } catch (_: androidx.credentials.exceptions.ClearCredentialException) {
+            // Signing out locally still succeeds when a credential provider is unavailable.
+        }
+    }
     val taxonomy = TaxonomyRepository(api)
     val employer = EmployerRepository(api)
     val jobs = JobRepository(api)

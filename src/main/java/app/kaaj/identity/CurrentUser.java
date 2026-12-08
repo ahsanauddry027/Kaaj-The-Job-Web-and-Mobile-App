@@ -9,8 +9,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 
 /**
- * The signed-in user, for other modules. The session's principal name is the user's ID, whichever way
- * they signed in (email and password now; Google or an email code once Member-1 and Member-2 add them).
+ * The signed-in user for other modules. The session principal is the user's ID after registration or password sign-in.
  */
 @Component
 public class CurrentUser {

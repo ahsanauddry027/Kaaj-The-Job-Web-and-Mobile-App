@@ -46,3 +46,6 @@ Claude outputs/
 
 ### Copies of the guides and documents for easy reading (the originals are in Doc/ and docs/) ###
 Generated Documents/
+
+# Downloaded Google OAuth client credentials
+client_secret_*.json

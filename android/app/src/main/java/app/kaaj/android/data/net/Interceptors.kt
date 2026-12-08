@@ -40,6 +40,9 @@ class CsrfInterceptor(private val cookies: KaajCookieJar) : Interceptor {
         val token = cookies.csrfToken(request.url) ?: fetchToken(chain)
         val response = chain.proceed(request.withToken(token))
         if (response.code != 403) return response
+        // A completed Google exchange consumes its nonce. Preserve the account decision from the backend.
+        if (request.url.encodedPath.endsWith("/auth/google/token") &&
+            ApiException.fromProblem(403, response.peekBody(8192).string()).code?.startsWith("auth.") == true) return response
 
         response.close()
         return chain.proceed(request.withToken(fetchToken(chain)))

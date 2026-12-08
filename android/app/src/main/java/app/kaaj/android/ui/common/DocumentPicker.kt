@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.kaaj.android.R
@@ -40,6 +41,7 @@ fun DocumentPicker(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     // The camera writes into this file; it must survive the camera app replacing our screen.
     var cameraTarget by rememberSaveable { mutableStateOf<String?>(null) }
@@ -49,9 +51,9 @@ fun DocumentPicker(
         scope.launch {
             when (val result = DocumentFiles.read(context, uri)) {
                 is DocumentFiles.Result.Ok -> onPicked(result.file)
-                DocumentFiles.Result.WrongType -> onProblem(context.getString(R.string.upload_wrong_type))
-                DocumentFiles.Result.TooLarge -> onProblem(context.getString(R.string.upload_too_large, DocumentFiles.MAX_MB.toString()))
-                DocumentFiles.Result.Unreadable -> onProblem(context.getString(R.string.upload_read_failed))
+                DocumentFiles.Result.WrongType -> onProblem(resources.getString(R.string.upload_wrong_type))
+                DocumentFiles.Result.TooLarge -> onProblem(resources.getString(R.string.upload_too_large, DocumentFiles.MAX_MB.toString()))
+                DocumentFiles.Result.Unreadable -> onProblem(resources.getString(R.string.upload_read_failed))
             }
         }
     }

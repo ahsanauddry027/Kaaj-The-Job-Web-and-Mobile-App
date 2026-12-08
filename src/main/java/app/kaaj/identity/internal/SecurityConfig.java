@@ -1,7 +1,8 @@
 package app.kaaj.identity.internal;
 
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -18,12 +19,13 @@ import org.springframework.security.web.authentication.logout.HttpStatusReturnin
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.web.servlet.HandlerExceptionResolver;
 
 /**
  * Session-based security for the single-page app (context file §17 "Security setup in words", decision 10):
  * an HttpOnly session cookie, CSRF protection with the token in the {@code XSRF-TOKEN} cookie and the
  * {@code X-XSRF-TOKEN} header, and role rules by path. Ownership checks ("this job is yours") are in the
- * services. Member-1 adds Google sign-in ({@code oauth2Login()}) to this same chain in S4.
+ * services. Configured Google sign-in uses this same session and role checks.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableWebSecurity
@@ -31,7 +33,9 @@ class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository contextRepository,
-                                            UserStatusCache statuses) throws Exception {
+                                            GoogleLoginSuccessHandler googleSuccess, ObjectProvider<ClientRegistrationRepository> registrations,
+                                            UserStatusCache statuses,
+                                            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver problems) throws Exception {
         http
                 .csrf(csrf -> csrf.spa())
                 .securityContext(context -> context.securityContextRepository(contextRepository))
@@ -47,9 +51,9 @@ class SecurityConfig {
                         .anyRequest().permitAll())
                 .exceptionHandling(errors -> errors
                         .authenticationEntryPoint((request, response, ex) ->
-                                writeProblem(response, HttpStatus.UNAUTHORIZED, "auth.required", "Please sign in."))
+                                problems.resolveException(request, response, null, ex))
                         .accessDeniedHandler((request, response, ex) ->
-                                writeProblem(response, HttpStatus.FORBIDDEN, "auth.forbidden", "You are not allowed to do this.")))
+                                problems.resolveException(request, response, null, ex)))
                 .logout(logout -> logout
                         .logoutUrl("/api/v1/auth/logout")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)))
@@ -58,9 +62,12 @@ class SecurityConfig {
                 // An API answers 401 instead of remembering the page for a redirect after sign-in.
                 .requestCache(cache -> cache.disable())
                 // A user suspended by a moderator is signed out on their next request.
-                .addFilterAfter(new SuspendedUserFilter(statuses), SecurityContextHolderFilter.class)
+                .addFilterAfter(new SuspendedUserFilter(statuses, problems), SecurityContextHolderFilter.class)
                 .httpBasic(basic -> basic.disable())
                 .formLogin(form -> form.disable());
+        if (registrations.getIfAvailable() != null) {
+            http.oauth2Login(oauth -> oauth.loginPage("/login").failureUrl("/login?error=auth.google.invalid").successHandler(googleSuccess));
+        }
         return http.build();
     }
 
@@ -79,16 +86,5 @@ class SecurityConfig {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(userDetailsService);
         provider.setPasswordEncoder(passwordEncoder);
         return new ProviderManager(provider);
-    }
-
-    private static void writeProblem(HttpServletResponse response, HttpStatus status, String code, String detail)
-            throws IOException {
-        response.setStatus(status.value());
-        response.setContentType("application/problem+json");
-        response.setCharacterEncoding("UTF-8");
-        response.getWriter().write("{\"status\":" + status.value()
-                + ",\"title\":\"" + status.getReasonPhrase()
-                + "\",\"code\":\"" + code
-                + "\",\"detail\":\"" + detail + "\"}");
     }
 }

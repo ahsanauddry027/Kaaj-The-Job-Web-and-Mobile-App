@@ -50,6 +50,12 @@
     "ADMIN": "Admin"
   },
   "auth": {
+    "google": "Continue with Google",
+    "googleChooseRole": "Create an account and choose Job seeker or Employer to continue with Google.",
+    "googleLink": "Use the original sign-in method for this email.",
+    "googleUnavailable": "Google sign-in is unavailable. Try again later or use your password.",
+    "googleSuspended": "This account is suspended.",
+    "googleFailed": "Google sign-in didn’t finish. Please try again.",
     "signInTitle": "Sign in to Kaaj",
     "registerTitle": "Create your Kaaj account",
     "email": "Email",
@@ -63,7 +69,12 @@
     "haveAccount": "Already have an account?",
     "demoTitle": "Demo accounts (dev profile)",
     "demoHint": "Password for every demo account: Kaaj@12345. The admin is the one in your .env file.",
-    "standIn": "Google sign-in and email codes are added by teammates (shared setup). This simple sign-in stands in until then.",
+    "verifyTitle": "Verify your email",
+    "verifyHint": "Enter the six-digit code sent to {{email}}. It expires in 10 minutes.",
+    "emailCode": "Email code",
+    "resendCode": "Send a new code",
+    "editRegistration": "Edit account details",
+    "codeResent": "A new code has been sent.",
     "seekerHome": "Welcome! Job seeker pages (profile, search, applying) are built by Member-1 and Member-2."
   },
   "kind": {

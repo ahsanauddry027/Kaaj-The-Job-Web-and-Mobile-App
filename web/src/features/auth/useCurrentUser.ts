@@ -36,10 +36,20 @@ export function useLogin() {
   })
 }
 
+export interface Registration {
+  email: string
+  password: string
+  role: Role
+}
+
 export function useRegister() {
+  return useMutation({ mutationFn: (body: Registration) => api.post<void>('/auth/register', body) })
+}
+
+export function useVerifyRegistration() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: (body: { email: string; password: string; role: Role }) => api.post<Me>('/auth/register', body),
+    mutationFn: (body: { registration: Registration; code: string }) => api.post<Me>('/auth/verify-email', body),
     onSuccess: (me) => {
       client.clear()
       client.setQueryData(['me'], me)

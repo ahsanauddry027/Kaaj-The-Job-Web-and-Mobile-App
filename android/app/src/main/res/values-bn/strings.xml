@@ -303,4 +303,13 @@
     <string name="v_email">সঠিক ইমেইল ঠিকানা লিখুন।</string>
     <string name="v_password_length">কমপক্ষে ৮ অক্ষর।</string>
     <string name="v_too_long">এটি খুব বড়।</string>
+    <string name="auth_verify_title">ইমেইল যাচাই করুন</string>
+    <string name="auth_verify_hint">%1$s ঠিকানায় পাঠানো ছয় অঙ্কের কোডটি দিন। এর মেয়াদ ১০ মিনিট।</string>
+    <string name="auth_email_code">ইমেইল কোড</string>
+    <string name="auth_resend_code">নতুন কোড পাঠান</string>
+    <string name="auth_edit_registration">অ্যাকাউন্টের তথ্য বদলান</string>
+    <string name="auth_code_resent">নতুন কোড পাঠানো হয়েছে।</string>
+    <string name="auth_google">Google দিয়ে চালিয়ে যান</string>
+    <string name="auth_google_failed">Google সাইন-ইন সম্পন্ন হয়নি। Google Play পরিষেবা দেখে আবার চেষ্টা করুন।</string>
+    <string name="auth_google_no_account">ডিভাইসে একটি Google অ্যাকাউন্ট যোগ করে আবার চেষ্টা করুন।</string>
 </resources>

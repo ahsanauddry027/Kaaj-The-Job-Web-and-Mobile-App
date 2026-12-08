@@ -17,11 +17,13 @@ import app.kaaj.android.data.model.JobHit
 import app.kaaj.android.data.model.JobInput
 import app.kaaj.android.data.model.JobStatus
 import app.kaaj.android.data.model.JobType
+import app.kaaj.android.data.model.GoogleChallenge
+import app.kaaj.android.data.model.GoogleTokenRequest
 import app.kaaj.android.data.model.LoginRequest
 import app.kaaj.android.data.model.Me
 import app.kaaj.android.data.model.MyApplication
 import app.kaaj.android.data.model.RegisterRequest
-import app.kaaj.android.data.model.Role
+import app.kaaj.android.data.model.VerifyEmailRequest
 import app.kaaj.android.data.model.SearchSort
 import app.kaaj.android.data.model.SeekerProfile
 import app.kaaj.android.data.model.SeekerProfileInput
@@ -54,7 +56,12 @@ private inline fun <reified E : Enum<E>> Map<String, Long>.byEnum(): Map<E, Long
     mapNotNull { (key, count) -> enumValues<E>().firstOrNull { it.name == key }?.let { it to count } }.toMap()
 
 /** Sign in, create an account, who am I, sign out. */
-class AuthRepository(private val api: KaajApi, private val cookies: KaajCookieJar) {
+class AuthRepository(private val api: KaajApi, private val cookies: KaajCookieJar,
+                     private val clearGoogleSession: suspend () -> Unit = {}) {
+    suspend fun googleChallenge(): GoogleChallenge = apiCall { api.googleChallenge() }
+
+    suspend fun googleSignIn(body: GoogleTokenRequest): Me = apiCall { api.googleSignIn(body) }
+
 
     /** The signed-in user, or null when there is no valid session. */
     suspend fun currentUser(): Me? = try {
@@ -66,8 +73,10 @@ class AuthRepository(private val api: KaajApi, private val cookies: KaajCookieJa
     suspend fun signIn(email: String, password: String): Me =
         apiCall { api.login(LoginRequest(email.trim(), password)) }
 
-    suspend fun register(email: String, password: String, role: Role): Me =
-        apiCall { api.register(RegisterRequest(email.trim(), password, role)) }
+    suspend fun requestCode(registration: RegisterRequest) = apiCall { api.register(registration) }
+
+    suspend fun verify(registration: RegisterRequest, code: String): Me =
+        apiCall { api.verifyEmail(VerifyEmailRequest(registration, code)) }
 
     /** Settings → "Test connection": succeeds when the backend answers. */
     suspend fun ping() = apiCall { api.csrf() }
@@ -80,6 +89,7 @@ class AuthRepository(private val api: KaajApi, private val cookies: KaajCookieJa
             // Signing out on the phone must work even when the server can't be reached.
         } finally {
             cookies.clear()
+            clearGoogleSession()
         }
     }
 }

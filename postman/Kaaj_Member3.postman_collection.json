@@ -52,6 +52,14 @@
     {
       "key": "applicationId",
       "value": ""
+    },
+    {
+      "key": "registrationEmail",
+      "value": ""
+    },
+    {
+      "key": "emailCode",
+      "value": ""
     }
   ],
   "item": [
@@ -94,7 +102,7 @@
           ]
         },
         {
-          "name": "Register (stand-in sign-up)",
+          "name": "Register - request email code",
           "request": {
             "method": "POST",
             "header": [
@@ -121,10 +129,61 @@
                 "register"
               ]
             },
-            "description": "",
+            "description": "Set registrationEmail to a new address you can receive mail at. The code expires in ten minutes.",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"karim{{$timestamp}}@test.kaaj\",\n  \"password\": \"{{employerPassword}}\",\n  \"role\": \"EMPLOYER\"\n}",
+              "raw": "{\n  \"email\": \"{{registrationEmail}}\",\n  \"password\": \"{{employerPassword}}\",\n  \"role\": \"EMPLOYER\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('code requested', () => pm.response.to.have.status(202));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register - verify email and sign in",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-XSRF-TOKEN",
+                "value": "{{xsrf}}"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "{{lang}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/verify-email",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "verify-email"
+              ]
+            },
+            "description": "Set emailCode locally to the latest six-digit code received by registrationEmail.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registration\": {\n    \"email\": \"{{registrationEmail}}\",\n    \"password\": \"{{employerPassword}}\",\n    \"role\": \"EMPLOYER\"\n  },\n  \"code\": \"{{emailCode}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -18,8 +18,8 @@ The Android version of Kaaj. It talks to the **same Spring Boot backend** as the
    The dev profile loads the demo data: employers karim@demo.kaaj and tongigarments@demo.kaaj, job seekers
    rahim@demo.kaaj, sumi@demo.kaaj and jamal@demo.kaaj (password `Kaaj@12345` for all), and the admin
    `admin@kaaj.local` / `Admin@12345`. Debug builds list them on the sign-in screen — tap one to fill the form.
-2. **Open this `android` folder** in Android Studio (File → Open → `studentapi\android`), not the project root.
-   Let Gradle sync finish.
+2. **Open the repository’s `android` folder** in Android Studio. Select a full JDK 25 under Settings → Build Tools → Gradle → Gradle JDK. For command-line builds, point `JAVA_HOME` at the JDK. It must include `bin/jlink` (`jlink.exe` on Windows).
+   Install Android SDK Platform 37 and let Android Studio set the SDK path in the local `local.properties` file.
 3. **Run** on an emulator. The emulator reaches your computer at `http://10.0.2.2:1027` — that is the default.
 4. **On a real phone** (same Wi-Fi as the computer): find the computer's IP with `ipconfig`
    (for example `192.168.0.105`), then in the app tap the server address under the sign-in card
@@ -32,7 +32,7 @@ Run the unit tests: `.\gradlew.bat test` (or right-click `app/src/test` → Run 
 
 | Screen | Who | Backend |
 |---|---|---|
-| Sign in / Create account | everyone | `POST /api/v1/auth/login`, `/register`, `GET /me` |
+| Sign in / Create account | everyone | `POST /api/v1/auth/register` sends the email code, `POST /api/v1/auth/verify-email` confirms it, `POST /api/v1/auth/login` signs in. [Gmail setup](../README.md#email-verification) |
 | Dashboard | employer | `/employer/profile`, `/employer/jobs/summary`, `/employer/jobs` |
 | My business (profile, map pin, document by camera/photo/PDF, verification status) | employer | `/employer/profile`, `/employer/profile/document`, `/employer/profile/submit` |
 | Post a job (4 steps) / Edit | employer | `POST /employer/jobs` (Idempotency-Key), `PUT /employer/jobs/{id}` |

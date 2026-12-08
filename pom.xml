@@ -23,7 +23,7 @@
         <springdoc.version>3.2.0</springdoc.version>
         <tika.version>3.3.3</tika.version>
         <frontend-maven-plugin.version>2.0.2</frontend-maven-plugin.version>
-        <node.version>v24.11.0</node.version>
+        <node.version>v24.20.0</node.version>
     </properties>
 
     <dependencyManagement>
@@ -52,6 +52,15 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-client</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
 
         <!-- Database: JPA, Flyway (Boot 4 needs the Flyway starter) and the PostgreSQL driver -->
         <dependency>
@@ -79,7 +88,7 @@
             <version>${tika.version}</version>
         </dependency>
 
-        <!-- API docs: Swagger UI at http://localhost:8080/swagger-ui.html -->
+        <!-- API docs: Swagger UI at http://localhost:1027/swagger-ui.html -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
@@ -151,7 +160,7 @@
                         <version>${frontend-maven-plugin.version}</version>
                         <configuration>
                             <workingDirectory>web</workingDirectory>
-                            <installDirectory>target</installDirectory>
+                            <installDirectory>${project.build.directory}/frontend-${node.version}</installDirectory>
                         </configuration>
                         <executions>
                             <execution>

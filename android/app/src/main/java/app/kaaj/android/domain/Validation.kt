@@ -68,11 +68,11 @@ object ServerAddress {
     fun normalise(input: String): String? {
         var text = input.trim().trimEnd('/')
         if (text.isEmpty()) return null
-        if (!text.startsWith("http://", ignoreCase = true) && !text.startsWith("https://", ignoreCase = true)) {
+        if ("://" !in text) {
             text = "http://$text"
         }
         val url = text.toHttpUrlOrNull() ?: return null
-        val port = if (url.port == HttpUrl.defaultPort(url.scheme)) "" else ":${url.port}"
-        return "${url.scheme}://${url.host}$port"
+        return HttpUrl.Builder().scheme(url.scheme).host(url.host).port(url.port)
+            .build().toString().removeSuffix("/")
     }
 }

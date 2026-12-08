@@ -1,22 +1,22 @@
 # Kaaj – The Job · Web app: what Member-3 has built
 
 **From:** Ahsan Habib (22201027), Member-3 · **To:** Md. Imran Ali (Member-1), Shafin Ahmed (Member-2) · CSE471, Group 08, Lab Section 01
-**Date:** 19 November 2026 · Web app only
+**Date:** 19 November 2026 · Web app only · **Updated 5 December 2026:** post and manage jobs moved to Module 2, and scam
+screening and moderation to Module 3
 
 ---
 
 ## TL;DR
 
-- All **four of my features** are built in the web app: Module 1 *Employer profile and verification* (M1-3) and *Post and manage
-  jobs* (M1-4), Module 2 *Scam screening and moderation* (M2-4), and Module 3 *AI job-post assistant* (M3-4).
+- All **four of my features** are built in the web app: Module 1 *Employer profile and verification* (M1-3), Module 2 *Post and
+  manage jobs* (M2-4), and Module 3 *AI job-post assistant* (M3-4) and *Scam screening and moderation* (M3-5).
 - I also built the **shared setup** the rest of the app stands on: the Spring Boot project, roles and session sign-in (a temporary
   email + password sign-up for now), CSRF, the first admin account, the audit log, file upload, the occupation/skill search,
   Bangla/English messages, and the web app's layout, components and translations. You can build your features on top of it.
 - The exact versions of everything (Java, Spring Boot, Maven, Node, TypeScript, React, Vite, PostgreSQL…) are in section 2.
 - My code will arrive in our group repository as **three pull requests**, one per module (section 7). It contains **none** of your
   features: there are clearly marked places where yours plug in (section 4).
-- Still to do on my side: run the full backend test suite and click through everything on the real backend before I open the pull
-  requests (section 8).
+- Section 8 preserves the checks outstanding at the November handoff. The December build and test results are in the project work log.
 
 ---
 
@@ -37,7 +37,7 @@ and **approves**, or **rejects with a reason**; a rejected employer fixes it and
 | Table | `employer` (`V130__employer.sql`) |
 | States | `UNVERIFIED → PENDING → VERIFIED` or `REJECTED` |
 
-### M1-4 · Post and manage jobs (Module 1)
+### M2-4 · Post and manage jobs (Module 2)
 
 **What it does:** a 4-step form (details → wage and hours → location → requirements) with the **wage range required**, Bangla
 digits accepted, and a live preview card. Employers save a draft or publish, then **edit, pause, resume, close or repost**. A post
@@ -52,7 +52,24 @@ draft and is submitted by itself once the admin verifies the business. A dashboa
 | Table | `job` (`V140__job.sql`) |
 | States | `DRAFT → IN_REVIEW → PUBLISHED` or `BLOCKED`; `PUBLISHED ↔ PAUSED`; `→ CLOSED`; repost copies a closed post into a new draft |
 
-### M2-4 · Scam screening and moderation (Module 2)
+### M3-4 · AI job-post assistant (Module 3)
+
+**What it does:** above the job form, **"Write it for me"**: the employer types one sentence, for example
+`2 jon pickup driver lagbe, Tongi, beton 16-20 hajar, sokal 8ta theke sondha 6ta`. Kaaj drafts the **title and description in
+Bangla and English**, fills in openings (2), wage (Tk 16,000–20,000 a month), hours (08:00–18:00) and place (Tongi), asks about
+what is missing (overtime for a 10-hour day, weekly holiday, licence type, duties) and runs the **same scam rules** as screening:
+a sentence asking for a fee is blocked. **"Use this draft"** fills the form; nothing is saved until the employer publishes.
+It works **without any AI key** (it reads the sentence itself and uses templates); with a free Gemini or Groq key it uses AI.
+Limit: 20 drafts per employer per day. Phone numbers in the sentence are removed before anything is sent to an AI.
+
+| | |
+|---|---|
+| Page | the assistant panel on `/employer/jobs/new` |
+| API | `POST /api/v1/employer/jobs/drafts` `{ "text": "..." }` |
+| Backend | `job/internal/JobDrafts`, `SentenceFacts`, `DraftTemplate`, `OccupationFinder`, `JobDraftController` |
+| Tables | none |
+
+### M3-5 · Scam screening and moderation (Module 3)
 
 **What it does:** every submitted post is checked **before it goes live**, in Bangla, Banglish and English:
 
@@ -76,23 +93,6 @@ in review or blocked.
 | Backend | module `trust/` (`Screening`, `ScamReviewer`, `TrustService`, `CaseStore`); `job/JobRuleChecks`, `shared/ScamPatterns`; suspension in `identity/` (`UserAdmin`, `SuspendedUserFilter`) |
 | Tables | `trust_case`, `report` (`V240__trust.sql`) |
 
-### M3-4 · AI job-post assistant (Module 3)
-
-**What it does:** above the job form, **"Write it for me"**: the employer types one sentence, for example
-`2 jon pickup driver lagbe, Tongi, beton 16-20 hajar, sokal 8ta theke sondha 6ta`. Kaaj drafts the **title and description in
-Bangla and English**, fills in openings (2), wage (Tk 16,000–20,000 a month), hours (08:00–18:00) and place (Tongi), asks about
-what is missing (overtime for a 10-hour day, weekly holiday, licence type, duties) and runs the **same scam rules** as screening:
-a sentence asking for a fee is blocked. **"Use this draft"** fills the form; nothing is saved until the employer publishes.
-It works **without any AI key** (it reads the sentence itself and uses templates); with a free Gemini or Groq key it uses AI.
-Limit: 20 drafts per employer per day. Phone numbers in the sentence are removed before anything is sent to an AI.
-
-| | |
-|---|---|
-| Page | the assistant panel on `/employer/jobs/new` |
-| API | `POST /api/v1/employer/jobs/drafts` `{ "text": "..." }` |
-| Backend | `job/internal/JobDrafts`, `SentenceFacts`, `DraftTemplate`, `OccupationFinder`, `JobDraftController` |
-| Tables | none |
-
 ---
 
 ## 2. Tech stack and exact versions
@@ -107,7 +107,7 @@ the same ones**, so we don't get "works on my PC" problems.
 |---|---|---|
 | **JDK** | **25** (Eclipse Temurin recommended) | `java -version` must say 25 |
 | **Maven** | **3.10.0**, through the Maven Wrapper **3.3.4** | Don't install Maven: `.\mvnw.cmd` downloads the right one |
-| **Node.js** | **24 LTS** (npm comes with it) | `-Pweb` builds use Node **v24.11.0** (frontend-maven-plugin **2.0.2**) |
+| **Node.js** | **24 LTS** (npm comes with it) | `-Pweb` builds use Node **v24.20.0** (frontend-maven-plugin **2.0.2**) |
 | **PostgreSQL** + **pgAdmin 4** | **14 or newer** (tested on 16; 18 for a new install) | Extension `pg_trgm` (created by `V1`); the end-to-end tests use the `postgres:18` Docker image |
 | **Docker Desktop** | any recent | Optional: only for the end-to-end tests (Testcontainers) |
 | **Git** | any recent | |
@@ -225,11 +225,15 @@ Without any key the app still works: the assistant uses templates and screening 
    | Range | Feature | Owner |
    |---|---|---|
    | `V1`–`V9` | Shared setup (`V1`–`V3` used) | — |
-   | `V110`, `V120` | M1-1, M1-2 | Member-1, Member-2 |
-   | `V130`, `V140` | M1-3, M1-4 (**used**) | Member-3 |
+   | `V110`, `V120`, `V130` | M1-1, M1-2, M1-3 (`V130` **used**) | Member-1, Member-2, Member-3 |
+   | `V140` | The `job` table (**used**), from when post and manage jobs was M1-4 | Member-3 |
    | `V210`, `V220`, `V230` | M2-1, M2-2, M2-3 | Member-1, Member-1, Member-2 |
-   | `V240` | M2-4 (**used**) | Member-3 |
+   | `V240` | M2-4 (**used**, by the `trust` tables) | Member-3 |
    | `V310`, `V320`, `V330` | M3-1, M3-2, M3-3 | Member-1, Member-2, Member-2 |
+   | `V340`, `V350` | M3-4, M3-5 | Member-3 |
+
+   `V140__job.sql` and `V240__trust.sql` keep their names after the move to Modules 2 and 3: both numbers are only mine, so
+   nothing clashes, and renaming an applied migration would break every database that already ran it.
 
    The `dev` profile allows out-of-order migrations, so we can merge in any order.
 4. **Two languages:** every API message key in both `messages*.properties`; every UI text in both `bn.json` and `en.json`.
@@ -289,19 +293,21 @@ API docs: <http://localhost:1027/swagger-ui.html>. Tests: `.\mvnw.cmd test` (the
 
 Three branches, merged in order, each through a pull request so you can review it:
 
-| Pull request | Branch | Files | Contents |
-|---|---|---|---|
-| Shared setup + Module 1 | `member3/module-1` | 161 | The Spring Boot project and settings, `identity`, `shared`, `employer`, `job`, migrations V1–V3, V130, V140, Module 1 demo data, the whole web app as of Module 1, tests |
-| Module 2 | `member3/module-2` | 57 (32 new, 25 changed) | `trust`, the rule checks, the AI client, suspension, V240, demo data, the moderation page, the report form, the screening notice, tests |
-| Module 3 | `member3/module-3` | 22 (10 new, 12 changed) | The assistant (backend and panel), tests |
+| Pull request | Branch | Contents |
+|---|---|---|
+| Module 1 | `member3/module-1` | Employer profile and verification: `employer`, V130, the profile page and the admin verification queue, tests |
+| Module 2 | `member3/module-2` | Post and manage jobs: `job` (posts, status rules, 30-day closing, events), V140, the dashboard, My jobs, the 4-step form, the job pages, demo jobs, tests |
+| Module 3 | `member3/module-3` | The AI job-post assistant (backend and panel) and scam screening and moderation (`trust`, the rule checks, the AI client, suspension, V240, the moderation page, the report form, the screening notice), demo data, tests |
 
-Each pull request builds on its own (I checked: after each one the web app type-checks, its tests pass and it builds, and the
-database migrations run). If you have already pushed your own project setup, tell me before I open the first one so we can merge
+Each pull request has to build on its own, in this order: Module 3 needs the job posts from Module 2, because screening checks
+every post and the assistant fills in the job form. If you have already pushed your own project setup, tell me before I open the first one so we can merge
 the shared files instead of overwriting them.
 
 ---
 
-## 8. Status
+## 8. Status at the November handoff
+
+The current build and test results are recorded in [the project work log](PROJECT_CONTEXT.md#9-how-everything-was-checked-and-what-was-not).
 
 | Checked | Result |
 |---|---|

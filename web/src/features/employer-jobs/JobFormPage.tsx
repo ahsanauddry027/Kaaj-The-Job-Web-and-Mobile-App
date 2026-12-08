@@ -40,6 +40,7 @@ export function JobFormPage() {
   const existing = useJob(id)
 
   if (profile.isLoading || (id && existing.isLoading)) return <Spinner label={t('common.loading')} />
+  if (profile.error) return <Alert tone="error">{profile.error.message}</Alert>
   if (existing.error) return <Alert tone="error">{existing.error.message}</Alert>
   if (!profile.data) {
     return (

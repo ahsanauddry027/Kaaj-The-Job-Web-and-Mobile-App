@@ -19,12 +19,27 @@ function readCookie(name: string): string | null {
   return match ? decodeURIComponent(match.slice(name.length + 1)) : null
 }
 
+async function fetchApi(path: string, options: RequestInit): Promise<Response> {
+  try {
+    return await fetch('/api/v1' + path, { credentials: 'same-origin', ...options })
+  } catch {
+    throw new ApiError(0, undefined, i18n.t('common.networkError'))
+  }
+}
+
 /** Spring Security puts the CSRF token in the XSRF-TOKEN cookie; we send it back in a header. */
 async function csrfToken(refresh = false): Promise<string | null> {
   if (refresh || !readCookie('XSRF-TOKEN')) {
-    await fetch('/api/v1/auth/csrf', { credentials: 'same-origin' })
+    const response = await fetchApi('/auth/csrf', { headers: { 'Accept-Language': i18n.language } })
+    if (!response.ok) throw await responseError(response)
   }
   return readCookie('XSRF-TOKEN')
+}
+
+async function responseError(response: Response): Promise<ApiError> {
+  const isJson = response.headers.get('content-type')?.includes('json')
+  const problem = isJson ? await response.json().catch(() => undefined) : undefined
+  return new ApiError(response.status, problem, i18n.t('common.somethingWrong'))
 }
 
 interface RequestOptions {
@@ -51,12 +66,7 @@ async function request<T>(method: string, path: string, options: RequestOptions 
     body = JSON.stringify(options.body)
   }
 
-  let response: Response
-  try {
-    response = await fetch('/api/v1' + path, { method, headers, body, credentials: 'same-origin' })
-  } catch {
-    throw new ApiError(0, undefined, i18n.t('common.networkError'))
-  }
+  const response = await fetchApi(path, { method, headers, body })
 
   // A 403 on a change can be an expired CSRF token (for example after signing out): refresh it once.
   if (response.status === 403 && method !== 'GET' && !retried) {
@@ -64,12 +74,9 @@ async function request<T>(method: string, path: string, options: RequestOptions 
     return request<T>(method, path, options, true)
   }
   if (response.status === 204) return undefined as T
-
+  if (!response.ok) throw await responseError(response)
   const isJson = (response.headers.get('content-type') ?? '').includes('json')
   const data = isJson ? await response.json() : undefined
-  if (!response.ok) {
-    throw new ApiError(response.status, data, i18n.t('common.somethingWrong'))
-  }
   return data as T
 }
 

@@ -2,14 +2,22 @@ package app.kaaj.identity.internal;
 
 import app.kaaj.identity.CurrentUser;
 import app.kaaj.identity.Role;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.http.CacheControl;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.UUID;
+import java.util.List;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import java.io.IOException;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -29,8 +37,8 @@ import org.springframework.web.bind.annotation.RestController;
  * <ul>
  *   <li>{@code GET /api/v1/auth/csrf} sets the {@code XSRF-TOKEN} cookie; the web app calls it first.</li>
  *   <li>{@code POST /api/v1/auth/login} checks email and password and starts a session.</li>
- *   <li>{@code POST /api/v1/auth/register}: <b>stand-in</b> sign-up without an email code, until Member-2's
- *       S5 replaces it (switch off with {@code kaaj.auth.simple-sign-up=false}).</li>
+ *   <li>{@code POST /api/v1/auth/register} sends a code. {@code POST /api/v1/auth/verify-email}
+ *       creates the account and starts its first session.</li>
  *   <li>{@code POST /api/v1/auth/logout} is handled by Spring Security (see {@code SecurityConfig}).</li>
  *   <li>{@code GET /api/v1/me}: the signed-in user.</li>
  * </ul>
@@ -41,13 +49,18 @@ class AuthController {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository contextRepository;
     private final AuthService auth;
+    private final GoogleMobileTokens googleTokens;
+    private final ObjectProvider<ClientRegistrationRepository> registrations;
     private final CurrentUser currentUser;
 
     AuthController(AuthenticationManager authenticationManager, SecurityContextRepository contextRepository,
-                   AuthService auth, CurrentUser currentUser) {
+                   AuthService auth, CurrentUser currentUser,
+                   GoogleMobileTokens googleTokens, ObjectProvider<ClientRegistrationRepository> registrations) {
         this.authenticationManager = authenticationManager;
         this.contextRepository = contextRepository;
         this.auth = auth;
+        this.googleTokens = googleTokens;
+        this.registrations = registrations;
         this.currentUser = currentUser;
     }
 
@@ -57,6 +70,10 @@ class AuthController {
     record RegisterRequest(@NotBlank @Email @Size(max = 200) String email,
                            @NotBlank @Size(min = 8, max = 100) String password,
                            @NotNull Role role) {
+    }
+
+    record VerifyEmailRequest(@NotNull @Valid RegisterRequest registration,
+                              @NotBlank @Pattern(regexp = "[0-9]{6}") String code) {
     }
 
     record MeResponse(UUID id, String email, Role role, String locale) {
@@ -77,9 +94,51 @@ class AuthController {
     }
 
     @PostMapping("/api/v1/auth/register")
-    MeResponse register(@Valid @RequestBody RegisterRequest body, HttpServletRequest request, HttpServletResponse response) {
-        AppUser user = auth.register(body.email(), body.password(), body.role());
+    ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest body) {
+        auth.requestCode(body.email(), body.role());
+        return ResponseEntity.accepted().build();
+    }
+
+    @PostMapping("/api/v1/auth/verify-email")
+    MeResponse verify(@Valid @RequestBody VerifyEmailRequest verification, HttpServletRequest request,
+                      HttpServletResponse response) {
+        RegisterRequest body = verification.registration();
+        AppUser user = auth.confirm(body.email(), body.password(), body.role(), verification.code());
         return login(new LoginRequest(user.getEmail(), body.password()), request, response);
+    }
+
+    record GoogleTokenRequest(@NotBlank @Size(max = 16384) String idToken, Role role) {}
+
+    @PostMapping("/api/v1/auth/google/challenge")
+    ResponseEntity<GoogleMobileTokens.Challenge> googleChallenge(HttpServletRequest req) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(googleTokens.begin(req.getSession()));
+    }
+
+    @PostMapping("/api/v1/auth/google/token")
+    MeResponse googleToken(@Valid @RequestBody GoogleTokenRequest body, HttpServletRequest req, HttpServletResponse res) {
+        return finishGoogle(googleTokens.verify(body.idToken(), req.getSession(false)), body.role(), req, res);
+    }
+
+    MeResponse finishGoogle(GoogleIdentity identity, Role role, HttpServletRequest req, HttpServletResponse res) {
+        var user = auth.signInWithGoogle(identity, role);
+        var principal = UsernamePasswordAuthenticationToken.authenticated(user.getId().toString(), null,
+                List.of(new SimpleGrantedAuthority(user.getRole().authority())));
+        startSession(principal, req, res);
+        return new MeResponse(user.getId(), user.getEmail(), user.getRole(), user.getLocale());
+    }
+
+    @GetMapping("/api/v1/auth/google")
+    void google(@RequestParam(required = false) Role role, HttpServletRequest req, HttpServletResponse res) throws IOException {
+        if (registrations.getIfAvailable() == null) {
+            res.sendRedirect("/login?error=auth.google.unavailable");
+            return;
+        }
+        if (role == Role.ADMIN) {
+            res.sendRedirect("/login?error=auth.google.choose-role");
+            return;
+        }
+        req.getSession().setAttribute(GoogleLoginSuccessHandler.ROLE_ATTRIBUTE, role);
+        res.sendRedirect("/oauth2/authorization/google");
     }
 
     @GetMapping("/api/v1/me")

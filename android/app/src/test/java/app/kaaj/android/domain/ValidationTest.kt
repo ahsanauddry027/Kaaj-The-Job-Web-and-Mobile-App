@@ -67,6 +67,8 @@ class ValidationTest {
         assertEquals("http://10.0.2.2:1027", ServerAddress.normalise("10.0.2.2:1027"))
         assertEquals("http://192.168.0.5:1027", ServerAddress.normalise(" http://192.168.0.5:1027/ "))
         assertEquals("https://kaaj.example.com", ServerAddress.normalise("https://kaaj.example.com"))
+        assertEquals("http://[::1]:1027", ServerAddress.normalise("[::1]:1027"))
+        assertNull(ServerAddress.normalise("ftp://kaaj.example.com"))
         assertNull(ServerAddress.normalise(""))
         assertNull(ServerAddress.normalise("not an address"))
     }

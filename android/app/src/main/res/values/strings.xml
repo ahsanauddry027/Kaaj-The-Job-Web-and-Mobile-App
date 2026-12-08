@@ -303,4 +303,13 @@
     <string name="v_email">Enter a valid email address.</string>
     <string name="v_password_length">At least 8 characters.</string>
     <string name="v_too_long">This is too long.</string>
+    <string name="auth_verify_title">Verify email</string>
+    <string name="auth_verify_hint">Enter the six-digit code sent to %1$s. It expires in 10 minutes.</string>
+    <string name="auth_email_code">Email code</string>
+    <string name="auth_resend_code">Send a new code</string>
+    <string name="auth_edit_registration">Edit account details</string>
+    <string name="auth_code_resent">A new code has been sent.</string>
+    <string name="auth_google">Continue with Google</string>
+    <string name="auth_google_failed">Google sign-in could not finish. Check Google Play services and try again.</string>
+    <string name="auth_google_no_account">Add a Google account to this device and try again.</string>
 </resources>
