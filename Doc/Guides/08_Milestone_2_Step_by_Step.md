@@ -20,7 +20,7 @@ All commands are for **PowerShell**. Run one block at a time and read what it pr
 2. Start the database and the backend:
 
    ```powershell
-   cd "C:\Users\Raven\Desktop\Kaaj the Job\Kaaj-The-Job-Web-and-Mobile-App"
+   cd "$env:USERPROFILE\Desktop\Kaaj the Job\Kaaj-The-Job-Web-and-Mobile-App"
    docker compose up -d                                   # PostgreSQL 18 in Docker, on port 5434
    .\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
    ```
@@ -74,8 +74,8 @@ Open `Doc\AI_Declaration.txt`, type your name on the **Signature** line and the 
 ## Step 4: Copy the Android project into its own folder
 
 ```powershell
-$src = "C:\Users\Raven\Desktop\Kaaj the Job\Kaaj-The-Job-Web-and-Mobile-App"
-$a   = "C:\Users\Raven\Desktop\Kaaj the Job\Kaaj-Submissions\kaaj-android"
+$src = "$env:USERPROFILE\Desktop\Kaaj the Job\Kaaj-The-Job-Web-and-Mobile-App"
+$a   = "$env:USERPROFILE\Desktop\Kaaj the Job\Kaaj-Submissions\kaaj-android"
 New-Item -ItemType Directory -Force $a | Out-Null
 
 robocopy $src $a pom.xml mvnw mvnw.cmd .gitignore .gitattributes .env.example compose.yaml
@@ -182,7 +182,7 @@ Today's fixes (the app's `data/` package, the `.gitignore` rule, the two backend
 are also only on this PC. Save them to `Kaaj-The-Job-Web-and-Mobile-App` as well:
 
 ```powershell
-cd "C:\Users\Raven\Desktop\Kaaj the Job\Kaaj-The-Job-Web-and-Mobile-App"
+cd "$env:USERPROFILE\Desktop\Kaaj the Job\Kaaj-The-Job-Web-and-Mobile-App"
 git pull                                      # it is one commit behind GitHub (a PDF)
 git status                                    # .env must NOT be listed
 git add -A
